@@ -3,6 +3,12 @@ import { buildWhatsAppUrl } from '@/lib/whatsapp';
 
 export type Locale = 'he' | 'en';
 
+export type ShowcaseSlide = {
+  image: string;
+  title: string;
+  caption?: string;
+};
+
 export type Showcase = {
   slug: string;
   image: string;
@@ -13,6 +19,7 @@ export type Showcase = {
   solution: string;
   technologies: string[];
   result: string;
+  gallery?: ShowcaseSlide[];
 };
 
 export const serviceRoutes = {
@@ -449,46 +456,110 @@ export const companyContent = {
     },
     showcases: [
       {
-        slug: 'delet-platform-accessibility',
-        image: '/showcase-delet-mobile-accessibility.webp',
-        title: 'Delet real-estate operations and accessibility tooling',
-        category: 'Web, mobile, and internal tools',
+        slug: 'delet-mcp-operations-platform',
+        image: '/showcases/delet/01-mcp-architecture.webp',
+        title: 'Delet — MCP-Oriented Enterprise Operations Platform',
+        category: 'AI Agents, MCP & PropTech SaaS',
         summary:
-          'A product ecosystem combining mobile property flows, operational screens, and accessibility-oriented tooling.',
+          'Custom 60+ tool MCP control plane connecting AI agents, automated cross-sales workflows, and 1,400+ smart IoT devices to a live NestJS + PostgreSQL platform.',
         problem:
-          'The business needed production software across property operations and specialized internal workflows.',
+          'Property operations spanned smart locks, cameras, leasing, billing, and cross-sales — requiring AI automation with strict multi-tenant scoping, guardrails, and human-in-the-loop approvals.',
         solution:
-          'DevCo delivered structured product surfaces across mobile and desktop contexts with attention to operational clarity.',
-        technologies: ['React', 'Node.js', 'Mobile UI', 'Accessibility', 'Internal tools'],
-        result: 'A stronger operating platform with clear product interfaces for real teams and users.',
+          'Built a custom MCP server with 60+ scoped production tools, audit logging, real-time IoT health telemetry, lock lifecycle tracking, and automated SMS outreach.',
+        technologies: ['MCP', 'NestJS', 'PostgreSQL', 'AI Agents', 'IoT', 'Stripe'],
+        result:
+          'Unified operations across 1,400+ IoT devices, automated lead matching, and safe AI-assisted diagnostics in production.',
+        gallery: [
+          {
+            image: '/showcases/delet/01-mcp-architecture.webp',
+            title: 'MCP-Oriented Enterprise Operations Platform',
+            caption: 'Custom MCP control plane with 60+ scoped tools, guardrails, approvals, and audit logging.',
+          },
+          {
+            image: '/showcases/delet/02-cross-sales-engine.webp',
+            title: 'AI-Driven Cross-Sales Automation Engine',
+            caption: 'Multi-tenant SMS outreach templates, feature controls, and live delivery telemetry.',
+          },
+          {
+            image: '/showcases/delet/03-iot-hardware-inventory.webp',
+            title: '1,400+ Connected IoT Devices in Production',
+            caption: 'Unified hardware inventory across multi-vendor smart locks, cameras, hubs, and routers.',
+          },
+          {
+            image: '/showcases/delet/04-iot-health-telemetry.webp',
+            title: 'Real-Time IoT & Operations Health Telemetry',
+            caption: 'Automated anomaly detection for offline routers, cameras, misplaced kits, and code health.',
+          },
+          {
+            image: '/showcases/delet/05-smart-lock-lifecycle.webp',
+            title: 'Smart-Lock Lifecycle & Provisioning Console',
+            caption: 'End-to-end tracking from kit assembly and transit to installation, tenant access, and battery telemetry.',
+          },
+          {
+            image: '/showcases/delet/06-property-command-view.webp',
+            title: 'Unified Property, Camera & Self-Tour Command View',
+            caption: 'Single operational hub connecting smart lock status, camera feeds, leads, applications, and reporting.',
+          },
+        ],
       },
       {
-        slug: 'vme-mobile-app',
-        image: '/showcase-vme.webp',
-        title: 'VME dating app for iOS and Android',
-        category: 'Mobile product development',
+        slug: 'rust-mongodb-postgres-etl',
+        image: '/showcases/rust-etl/01-rust-etl-cover.webp',
+        title: 'MongoDB → PostgreSQL Rust ETL Pipeline',
+        category: 'Data Infrastructure & Rust CLI',
         summary:
-          'A branded dating application experience with onboarding, profile, studio, and content-driven product surfaces.',
+          'High-throughput Rust CLI migration engine with parallel collection export, automated Prisma schema parsing, orphan validation, and batched PostgreSQL writes.',
         problem:
-          'The product needed a distinctive mobile experience that could support modern matching and user engagement flows.',
+          'Migrating nested BSON documents from legacy MongoDB collections into normalized PostgreSQL tables risked orphan foreign keys and data loss without strict validation.',
         solution:
-          'DevCo built mobile screens and product flows around the VME brand, Hebrew content, and app-store style expectations.',
-        technologies: ['React Native', 'Mobile UX', 'iOS', 'Android', 'Hebrew RTL'],
-        result: 'A polished mobile product direction ready for real audience validation.',
+          'Engineered an interactive Rust migration CLI covering Fetch, Load Schema, Validate, Migrate, and Status modes with referential integrity checks and audit reports.',
+        technologies: ['Rust', 'MongoDB', 'PostgreSQL', 'Prisma', 'ETL', 'CLI'],
+        result:
+          'Zero data loss with verified referential integrity, batched writes, and a guided interactive CLI handoff.',
+        gallery: [
+          {
+            image: '/showcases/rust-etl/01-rust-etl-cover.webp',
+            title: 'MongoDB → PostgreSQL ETL Pipeline Architecture',
+            caption: 'Parallel collection export, automated Prisma schema generation, orphan checks, and audit reports.',
+          },
+          {
+            image: '/showcases/rust-etl/02-cli-mode-selection.webp',
+            title: 'Interactive Terminal Workflow & Mode Selection',
+            caption: 'Guided Fetch, Load Schema, Validate, Migrate, and Status pipeline inside a live Rust CLI.',
+          },
+        ],
       },
       {
-        slug: 'real-estate-platform',
-        image: '/showcase-real-estate-platform.webp',
-        title: 'Real-estate booking and order platform',
-        category: 'SaaS and operations platform',
+        slug: 'make-lead-roi-automation',
+        image: '/showcases/make-automation/01-make-automation-cover.webp',
+        title: 'Make.com Lead Automation & ROI Engine',
+        category: 'Business Automation & Lead Ops',
         summary:
-          'A web platform for managing orders, bookings, scheduling, property viewings, and reservations.',
+          'Automated Make.com workflows connecting webhooks, Notion, email, Slack, and CRM tasks — turning raw inbound leads into active clients for rising client ROI.',
         problem:
-          'Property operations required a centralized system for bookings, orders, recurring workflows, and scheduling logic.',
+          'Manual lead intake, status updates, and multi-channel follow-ups slowed response times and created handoff errors across Notion, email, and team messaging.',
         solution:
-          'DevCo created a structured platform experience with admin workflows, booking steps, and operational visibility.',
-        technologies: ['Next.js', 'Backend APIs', 'Scheduling', 'SaaS', 'Admin tools'],
-        result: 'A scalable platform foundation for real-estate operations and customer workflows.',
+          'Built resilient Make.com scenarios with JSON/HTTP parsing, conditional routing, automated lead creation, inactive-client cleanup, and Break-guarded error handling.',
+        technologies: ['Make.com', 'Webhooks', 'Notion', 'Slack', 'CRM', 'JSON / HTTP'],
+        result:
+          'Eliminated manual handoffs with real-time lead routing, instant multi-channel alerts, and faster lead-to-client conversion.',
+        gallery: [
+          {
+            image: '/showcases/make-automation/01-make-automation-cover.webp',
+            title: 'Make.com Lead Automation & ROI Engine',
+            caption: 'End-to-end orchestration from inbound webhooks and CRM signals to Notion sync and rising client ROI.',
+          },
+          {
+            image: '/showcases/make-automation/02-make-multi-channel-routing.webp',
+            title: 'Real-Time Webhook Ingestion & Multi-App Dispatch',
+            caption: 'Webhook intake, JSON parsing, regex aggregation, HTTP branching, Email, XML/Android, Podio, and Slack alerts.',
+          },
+          {
+            image: '/showcases/make-automation/03-make-lead-notion-pipeline.webp',
+            title: 'Automated Lead Creation & Client Lifecycle Sync',
+            caption: 'Lead lookup, conditional churned-client inactivation, Notion lead creation, and Break error handling.',
+          },
+        ],
       },
     ] satisfies Showcase[],
     aboutPage: {
@@ -1224,46 +1295,110 @@ export const companyContent = {
     },
     showcases: [
       {
-        slug: 'delet-platform-accessibility',
-        image: '/showcase-delet-mobile-accessibility.webp',
-        title: 'מערכת נדל״ן וכלי נגישות של Delet',
-        category: 'ווב, מובייל וכלים פנימיים',
+        slug: 'delet-mcp-operations-platform',
+        image: '/showcases/delet/01-mcp-architecture.webp',
+        title: 'Delet — פלטפורמת תפעול ארגונית מבוססת MCP',
+        category: 'סוכני AI, ‏MCP ופלטפורמת SaaS',
         summary:
-          'אקוסיסטם מוצרי שמשלב מסכי מובייל לנכסים, תפעול פנימי וכלי עבודה סביב נגישות.',
+          'שרת MCP ייעודי עם 60+ כלים בפרודקשן המחבר סוכני AI, אוטומציית Cross-Sales ו-1,400+ רכיבי IoT חכמים למערכת NestJS + PostgreSQL חיה.',
         problem:
-          'העסק היה צריך תוכנת פרודקשן עבור תפעול נכסים ותהליכים פנימיים ייחודיים.',
+          'תפעול נכסים כלל מנעולים חכמים, מצלמות, השכרות, חיובים ושימור לקוחות — ונדרשה אוטומציית AI עם הרשאות Multi-Tenant קפדניות, בקרות ואישורים אנושיים.',
         solution:
-          'DevCo בנתה משטחי מוצר מובנים במובייל ובדסקטופ עם דגש על בהירות תפעולית.',
-        technologies: ['React', 'Node.js', 'Mobile UI', 'Accessibility', 'Internal tools'],
-        result: 'בסיס תפעולי חזק יותר עם ממשקים ברורים לצוותים ולמשתמשים אמיתיים.',
+          'בנינו שרת MCP מותאם עם 60+ כלים, תיעוד ביקורת (Audit), טלמטריית IoT בזמן אמת, מעקב מחזור חיי מנעולים והודעות SMS אוטומטיות.',
+        technologies: ['MCP', 'NestJS', 'PostgreSQL', 'AI Agents', 'IoT', 'Stripe'],
+        result:
+          'תפעול מאוחד של 1,400+ מכשירי IoT, התאמת לידים אוטומטית ואבחון בטוח מבוסס AI בפרודקשן.',
+        gallery: [
+          {
+            image: '/showcases/delet/01-mcp-architecture.webp',
+            title: 'ארכיטקטורת פלטפורמת התפעול מבוססת MCP',
+            caption: 'שכבת בקרה עם 60+ כלים, הפרדת דיירים, Guardrails, אישורים אנושיים ולוג ביקורת.',
+          },
+          {
+            image: '/showcases/delet/02-cross-sales-engine.webp',
+            title: 'מנוע אוטומציית Cross-Sales מבוסס AI',
+            caption: 'ניהול תבניות SMS, מתגי שליטה ברמת חברה ונכס ומדדי מסירה חיים.',
+          },
+          {
+            image: '/showcases/delet/03-iot-hardware-inventory.webp',
+            title: '1,400+ מכשירי IoT מחוברים בפרודקשן',
+            caption: 'מלאי חומרה מאוחד וניטור סטטוס בזמן אמת למנעולים, מצלמות, רכזות ונתבים.',
+          },
+          {
+            image: '/showcases/delet/04-iot-health-telemetry.webp',
+            title: 'טלמטריית תקינות IoT ותפעול בזמן אמת',
+            caption: 'זיהוי חריגות אוטומטי לנתבים מנותקים, מצלמות, ערכות חסרות וקודי גישה.',
+          },
+          {
+            image: '/showcases/delet/05-smart-lock-lifecycle.webp',
+            title: 'קונסולת ניהול ומחזור חיי מנעולים חכמים',
+            caption: 'מעקב אוטומטי מהרכבת הערכה והמשלוח ועד התקנה, גישת דיירים ומצב סוללה.',
+          },
+          {
+            image: '/showcases/delet/06-property-command-view.webp',
+            title: 'מסך שליטה מאוחד לנכס, מצלמות וסיורים עצמיים',
+            caption: 'מרכז תפעול אחד המחבר גישת מנעול חכם, מצלמות, לידים, בקשות ודוחות.',
+          },
+        ],
       },
       {
-        slug: 'vme-mobile-app',
-        image: '/showcase-vme.webp',
-        title: 'אפליקציית ההיכרויות VME ל-iOS ו-Android',
-        category: 'פיתוח מוצר מובייל',
+        slug: 'rust-mongodb-postgres-etl',
+        image: '/showcases/rust-etl/01-rust-etl-cover.webp',
+        title: 'צינור ETL מ-MongoDB ל-PostgreSQL ב-Rust',
+        category: 'תשתיות דאטה וכלי CLI ב-Rust',
         summary:
-          'חוויית אפליקציה ממותגת עם אונבורדינג, פרופיל, סטודיו ומסכי תוכן.',
+          'מנוע מיגרציה מהיר ב-Rust הכולל ייצוא מקבילי מ-MongoDB, יצירת סכמת Prisma אוטומטית, אימות יתומים וכתיבה מדורגת ל-PostgreSQL.',
         problem:
-          'המוצר היה צריך חוויית מובייל ייחודית שתתמוך בחיבור משתמשים ובמעורבות.',
+          'העברת מסמכי BSON מקוננים ממסד MongoDB ותיק לטבלאות יחסיות ב-PostgreSQL דרשה וידוא מלא של מפתחות זרים ושלמות נתונים ללא אובדן מידע.',
         solution:
-          'DevCo בנתה מסכי מובייל וזרימות מוצר סביב המותג, תוכן בעברית וציפיות של אפליקציה מודרנית.',
-        technologies: ['React Native', 'Mobile UX', 'iOS', 'Android', 'Hebrew RTL'],
-        result: 'כיוון מוצר מובייל מלוטש שמוכן לוולידציה מול קהל אמיתי.',
+          'פיתחנו כלי CLI אינטראקטיבי ב-Rust עם מצבי Fetch, Load Schema, Validate, Migrate ו-Status לצד בדיקות שלמות ודוחות בקרה.',
+        technologies: ['Rust', 'MongoDB', 'PostgreSQL', 'Prisma', 'ETL', 'CLI'],
+        result:
+          'אפס אובדן נתונים, שלמות קשרים מאומתת וכלי טרמינל נוח להפעלה ולמעקב.',
+        gallery: [
+          {
+            image: '/showcases/rust-etl/01-rust-etl-cover.webp',
+            title: 'ארכיטקטורת צינור ה-ETL מ-MongoDB ל-PostgreSQL',
+            caption: 'ייצוא מקבילי, בניית סכמת Prisma, זיהוי רשומות יתומות ודוחות בקרה.',
+          },
+          {
+            image: '/showcases/rust-etl/02-cli-mode-selection.webp',
+            title: 'ממשק טרמינל אינטראקטיבי ובחירת מצבים',
+            caption: 'בחירה מונחית של Fetch, Load Schema, Validate, Migrate ו-Status בכלי ה-Rust.',
+          },
+        ],
       },
       {
-        slug: 'real-estate-platform',
-        image: '/showcase-real-estate-platform.webp',
-        title: 'פלטפורמת הזמנות ותפעול נדל״ן',
-        category: 'SaaS ומערכת תפעול',
+        slug: 'make-lead-roi-automation',
+        image: '/showcases/make-automation/01-make-automation-cover.webp',
+        title: 'מנוע אוטומציית לידים ו-ROI ב-Make.com',
+        category: 'אוטומציה עסקית וניהול לידים',
         summary:
-          'פלטפורמת ווב לניהול הזמנות, Bookings, תיאום צפיות נכס ורזרבציות.',
+          'תהליכי Make.com אוטומטיים המחברים Webhooks, Notion, אימייל, Slack ו-CRM — הופכים לידים נכנסים ללקוחות פעילים ומעלים את ה-ROI של הלקוח.',
         problem:
-          'תפעול נכסים דרש מערכת מרכזית להזמנות, תהליכים חוזרים ולוגיקת תיאום.',
+          'קליטת לידים ידנית, עדכוני סטטוס והעברות מידע בין Notion, אימייל וצוות המכירות האטו את זמן התגובה ויצרו פספוסים בתהליך.',
         solution:
-          'DevCo יצרה חוויית פלטפורמה עם תהליכי אדמין, שלבי Booking ונראות תפעולית.',
-        technologies: ['Next.js', 'Backend APIs', 'Scheduling', 'SaaS', 'Admin tools'],
-        result: 'בסיס סקיילבילי לתפעול נדל״ן ולתהליכים מול לקוחות.',
+          'בנינו תרחישי Make.com עם פענוח JSON/HTTP, ניתוב מותנה, יצירת לידים אוטומטית ב-Notion, סימון לקוחות לא פעילים ומנגנוני עצירה ובקרה (Break).',
+        technologies: ['Make.com', 'Webhooks', 'Notion', 'Slack', 'CRM', 'JSON / HTTP'],
+        result:
+          'ביטול העבודה הידנית, תגובה מיידית ללידים, התראות מרובות ערוצים ושיפור מדיד בהמרת לידים.',
+        gallery: [
+          {
+            image: '/showcases/make-automation/01-make-automation-cover.webp',
+            title: 'מנוע אוטומציית לידים ו-ROI ב-Make.com',
+            caption: 'אורקסטרציה מלאה מקליטת Webhooks ואותות CRM ועד סנכרון Notion ושיפור ה-ROI.',
+          },
+          {
+            image: '/showcases/make-automation/02-make-multi-channel-routing.webp',
+            title: 'קליטת Webhooks בזמן אמת והפצה מרובת ערוצים',
+            caption: 'עיבוד JSON, חילוץ טקסט ואגרגציה, קריאות HTTP, שליחת אימיילים, XML/Android, Podio ו-Slack.',
+          },
+          {
+            image: '/showcases/make-automation/03-make-lead-notion-pipeline.webp',
+            title: 'יצירת לידים אוטומטית וסנכרון מחזור חיי לקוח',
+            caption: 'איתור לידים, סימון לקוח כלא פעיל בעת הצורך, הקמת ליד ב-Notion ובקרת שגיאות Break.',
+          },
+        ],
       },
     ] satisfies Showcase[],
     aboutPage: {
