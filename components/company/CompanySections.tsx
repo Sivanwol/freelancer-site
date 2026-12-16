@@ -598,7 +598,7 @@ export function ServicePage({
             ) : null}
           </div>
           <div className="min-w-0">
-            <HeroShowcaseCarousel items={content.showcases} isRtl={isRtl} />
+            <HeroShowcaseCarousel items={content.showcases} isRtl={isRtl} initialIndex={type === 'automation' ? 2 : 0} />
           </div>
         </div>
       </section>
