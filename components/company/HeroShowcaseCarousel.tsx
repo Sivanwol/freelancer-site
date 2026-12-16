@@ -12,6 +12,9 @@ type Props = {
   initialIndex?: number;
 };
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 function getSlides(item: Showcase): readonly ShowcaseSlide[] {
   if (item.gallery && item.gallery.length > 0) {
     return item.gallery;
@@ -24,11 +27,15 @@ export default function HeroShowcaseCarousel({ items, isRtl, initialIndex = 0 }:
   const [activeIndex, setActiveIndex] = useState(safeInitial);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const [preferReducedMotion, setPreferReducedMotion] = useState(false);
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const portalRootRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const restoringFocusRef = useRef(false);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,7 +46,7 @@ export default function HeroShowcaseCarousel({ items, isRtl, initialIndex = 0 }:
   }, []);
 
   useEffect(() => {
-    if (paused || lightboxOpen || preferReducedMotion || items.length <= 1) {
+    if (isHovered || isFocused || lightboxOpen || preferReducedMotion || items.length <= 1) {
       return;
     }
     const timer = window.setInterval(() => {
@@ -47,7 +54,7 @@ export default function HeroShowcaseCarousel({ items, isRtl, initialIndex = 0 }:
     }, 5500);
 
     return () => window.clearInterval(timer);
-  }, [items.length, lightboxOpen, paused, preferReducedMotion]);
+  }, [isFocused, isHovered, items.length, lightboxOpen, preferReducedMotion]);
 
   const active = items[activeIndex];
   const slides = active ? getSlides(active) : [];
@@ -61,8 +68,13 @@ export default function HeroShowcaseCarousel({ items, isRtl, initialIndex = 0 }:
 
   const closeLightbox = useCallback(() => {
     setLightboxOpen(false);
+    setIsFocused(false);
     window.requestAnimationFrame(() => {
-      triggerRef.current?.focus();
+      if (triggerRef.current) {
+        restoringFocusRef.current = true;
+        triggerRef.current.focus();
+        restoringFocusRef.current = false;
+      }
     });
   }, []);
 
@@ -89,12 +101,49 @@ export default function HeroShowcaseCarousel({ items, isRtl, initialIndex = 0 }:
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const portalNode = portalRootRef.current;
+    const inertSiblings: HTMLElement[] = [];
+    if (portalNode) {
+      for (const child of Array.from(document.body.children)) {
+        if (child !== portalNode && child instanceof HTMLElement && !child.inert) {
+          child.inert = true;
+          inertSiblings.push(child);
+        }
+      }
+    }
+
     closeButtonRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         closeLightbox();
+      } else if (event.key === 'Tab') {
+        const dialog = dialogRef.current;
+        if (!dialog) {
+          return;
+        }
+        const focusables = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+          (el) => el.offsetParent !== null,
+        );
+        if (focusables.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const activeEl = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (!activeEl || activeEl === first || !dialog.contains(activeEl)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!activeEl || activeEl === last || !dialog.contains(activeEl)) {
+          event.preventDefault();
+          first.focus();
+        }
       } else if (slides.length > 1 && event.key === 'ArrowLeft') {
         event.preventDefault();
         if (isRtl) {
@@ -115,6 +164,9 @@ export default function HeroShowcaseCarousel({ items, isRtl, initialIndex = 0 }:
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      for (const sibling of inertSiblings) {
+        sibling.inert = false;
+      }
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [closeLightbox, isRtl, lightboxOpen, nextSlide, previousSlide, slides.length]);
@@ -146,10 +198,19 @@ export default function HeroShowcaseCarousel({ items, isRtl, initialIndex = 0 }:
     <>
       <div
         className="rounded-[34px] border border-[#dbe7f5] bg-white p-3 shadow-2xl shadow-blue-950/10 md:p-4"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={() => setPaused(false)}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocusCapture={() => {
+          if (restoringFocusRef.current) {
+            return;
+          }
+          setIsFocused(true);
+        }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setIsFocused(false);
+          }
+        }}
       >
         <div className="relative overflow-hidden rounded-[26px] bg-[#090e1d]">
           <button
@@ -232,14 +293,16 @@ export default function HeroShowcaseCarousel({ items, isRtl, initialIndex = 0 }:
 
       {lightboxOpen && activeSlide && typeof document !== 'undefined'
         ? createPortal(
-            <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6" role="presentation">
+            <div ref={portalRootRef} className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6" role="presentation">
               <button
                 type="button"
+                tabIndex={-1}
                 className="absolute inset-0 bg-[#060c18]/80 backdrop-blur-sm"
                 aria-label={isRtl ? 'סגירה' : 'Close'}
                 onClick={closeLightbox}
               />
               <div
+                ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={dialogTitleId}
