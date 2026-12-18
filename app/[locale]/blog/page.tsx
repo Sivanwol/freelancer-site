@@ -5,7 +5,7 @@ import { routing } from '@/i18n/routing';
 import { getCompanyContent } from '@/lib/company-content';
 import { buildPageMetadata } from '@/lib/seo';
 import { sitePaths } from '@/lib/site-paths';
-import { getSoroArticles, isWave1Slug, type SoroArticleMeta } from '@/lib/soro';
+import { getSoroArticles, type SoroArticleMeta } from '@/lib/soro';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SiteChrome } from '@/components/site-chrome';
 
@@ -61,8 +61,6 @@ export default async function BlogIndex({ params }: Props) {
   setRequestLocale(locale);
   const content = getCompanyContent(locale);
   const articles = await getSoroArticles();
-  const wave1 = articles.filter((article) => isWave1Slug(article.slug));
-  const rest = articles.filter((article) => !isWave1Slug(article.slug));
 
   return (
     <ErrorBoundary>
@@ -72,13 +70,8 @@ export default async function BlogIndex({ params }: Props) {
             <h1 className="hero-display text-5xl font-black leading-[0.95] text-[#0d1626] md:text-6xl">{content.blog.title}</h1>
             <p className="mt-6 text-lg font-semibold leading-8 text-[#526174]">{content.blog.subtitle}</p>
             <div className="mt-10">
-              <ArticleList articles={wave1} />
+              <ArticleList articles={articles} />
             </div>
-            {rest.length > 0 ? (
-              <div className="mt-12">
-                <ArticleList articles={rest} />
-              </div>
-            ) : null}
           </div>
         </main>
       </SiteChrome>

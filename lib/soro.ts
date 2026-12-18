@@ -1,15 +1,5 @@
 import { logger } from '@/lib/logger';
 
-export const WAVE1_SLUGS = [
-  'operational-ai-agents',
-  'skirat-platformot-lepituach-chatbot-irgoni',
-  'eich-matmiim-chatbot-sherut-chacham',
-  'langchain-lama-ze-tov-ve-eifo-ze-shimushi',
-  'יתרונות-חסרונות-langchain',
-  'what-are-best-ai-agent-frameworks-business',
-  'how-to-check-production-readiness',
-] as const;
-
 const REVALIDATE_SECONDS = 3600;
 const TIMEOUT_MS = 8000;
 const ARTICLES_MARKER = 'var SORO_ARTICLES = ';
@@ -171,10 +161,6 @@ export function dedupeArticlesBySlug(articles: readonly SoroArticleMeta[]): Soro
   }
 
   return [...bySlug.values()].sort((left, right) => (left.isoDate < right.isoDate ? 1 : -1));
-}
-
-export function isWave1Slug(slug: string): boolean {
-  return (WAVE1_SLUGS as readonly string[]).includes(slug);
 }
 
 export function stripArticleScripts(html: string): string {

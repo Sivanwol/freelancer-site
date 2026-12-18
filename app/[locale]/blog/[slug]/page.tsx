@@ -7,7 +7,7 @@ import { routing } from '@/i18n/routing';
 import { siteConfig, getBaseUrl } from '@/lib/config';
 import { blogPostPath, buildPageMetadata } from '@/lib/seo';
 import { sitePaths } from '@/lib/site-paths';
-import { getSoroArticleBySlug, getSoroArticles, isWave1Slug } from '@/lib/soro';
+import { getSoroArticleBySlug, getSoroArticles } from '@/lib/soro';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SiteChrome } from '@/components/site-chrome';
 
@@ -47,8 +47,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const indexable = isWave1Slug(article.slug);
-
   return buildPageMetadata({
     locale,
     path: blogPostPath(article.slug),
@@ -59,17 +57,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? { url: article.image, alt: article.title }
       : undefined,
     openGraphType: 'article',
-    robots: {
-      index: indexable,
-      follow: true,
-      googleBot: {
-        index: indexable,
-        follow: true,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
-    },
   });
 }
 

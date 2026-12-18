@@ -3,7 +3,7 @@ import { englishLocaleEnabled } from '@/i18n/config';
 import { getBaseUrl } from '@/lib/config';
 import { blogPostPath } from '@/lib/seo';
 import { publicSitemapPaths, sitemapPriority, staticContentUpdatedAt } from '@/lib/site-paths';
-import { getSoroArticles, isWave1Slug } from '@/lib/soro';
+import { getSoroArticles } from '@/lib/soro';
 
 export const revalidate = 3600;
 
@@ -50,7 +50,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const articles = await getSoroArticles();
   const postEntries = articles
-    .filter((article) => isWave1Slug(article.slug))
     .map((article) => {
       const path = blogPostPath(article.slug);
       const heUrl = `${baseUrl}/he${path}`;
