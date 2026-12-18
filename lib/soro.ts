@@ -2,7 +2,6 @@ import { logger } from '@/lib/logger';
 
 const REVALIDATE_SECONDS = 3600;
 const TIMEOUT_MS = 8000;
-const ARTICLES_MARKER = 'var SORO_ARTICLES = ';
 /**
  * Public Soro embed id from `.env.example`. Image builds often run without
  * `SORO_EMBED_TOKEN`, and `generateStaticParams` still has to finish.
@@ -81,72 +80,44 @@ function asArticleMeta(value: unknown): SoroArticleMeta | null {
   };
 }
 
-function extractJsonArray(script: string): string {
-  const start = script.indexOf(ARTICLES_MARKER);
-  if (start === -1) {
-    throw new Error('Soro list response did not include SORO_ARTICLES');
-  }
+type SoroArticlePage = {
+  totalPages: number;
+  articles: SoroArticleMeta[];
+};
 
-  const jsonStart = start + ARTICLES_MARKER.length;
-  if (script[jsonStart] !== '[') {
-    throw new Error('Soro list response had an unterminated SORO_ARTICLES array');
-  }
-
-  let depth = 0;
-  let inString = false;
-  let escaped = false;
-
-  for (let index = jsonStart; index < script.length; index += 1) {
-    const char = script[index];
-    if (inString) {
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (char === '\\') {
-        escaped = true;
-        continue;
-      }
-      if (char === '"') {
-        inString = false;
-      }
-      continue;
-    }
-    if (char === '"') {
-      inString = true;
-      continue;
-    }
-    if (char === '[') {
-      depth += 1;
-    }
-    if (char === ']') {
-      depth -= 1;
-      if (depth === 0) {
-        return script.slice(jsonStart, index + 1);
-      }
-    }
-  }
-
-  throw new Error('Soro list response had an unterminated SORO_ARTICLES array');
-}
-
-function parseArticleList(script: string): SoroArticleMeta[] {
+function parseArticlePage(bodyText: string, page: number): SoroArticlePage {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(extractJsonArray(script));
+    parsed = JSON.parse(bodyText);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Soro list JSON could not be parsed: ${message}`);
+    throw new Error(`Soro articles page ${page} was not JSON: ${message}`);
   }
 
-  if (!Array.isArray(parsed)) {
-    throw new Error('SORO_ARTICLES was not an array');
+  if (
+    !parsed ||
+    typeof parsed !== 'object' ||
+    !Array.isArray((parsed as { articles?: unknown }).articles) ||
+    typeof (parsed as { totalPages?: unknown }).totalPages !== 'number' ||
+    !Number.isInteger((parsed as { totalPages: number }).totalPages) ||
+    (parsed as { totalPages: number }).totalPages < 0
+  ) {
+    throw new Error(`Soro articles page ${page} had an unexpected schema`);
   }
 
-  return parsed.flatMap((item) => {
-    const article = asArticleMeta(item);
-    return article ? [article] : [];
-  });
+  const { totalPages, articles } = parsed as { totalPages: number; articles: unknown[] };
+  return {
+    totalPages,
+    articles: articles.flatMap((item) => {
+      const article = asArticleMeta(item);
+      return article ? [article] : [];
+    }),
+  };
+}
+
+async function fetchArticlePage(page: number): Promise<SoroArticlePage> {
+  const bodyText = await soroFetch(`${soroBase()}/articles?page=${page}`);
+  return parseArticlePage(bodyText, page);
 }
 
 /** Keep the newest isoDate when Soro publishes the same slug more than once. */
@@ -169,8 +140,17 @@ export function stripArticleScripts(html: string): string {
 
 export async function getSoroArticles(): Promise<SoroArticleMeta[]> {
   try {
-    const script = await soroFetch(soroBase());
-    return dedupeArticlesBySlug(parseArticleList(script));
+    const first = await fetchArticlePage(1);
+    const rest =
+      first.totalPages > 1
+        ? await Promise.all(
+            Array.from({ length: first.totalPages - 1 }, (_, index) => fetchArticlePage(index + 2)),
+          )
+        : [];
+    return dedupeArticlesBySlug([
+      ...first.articles,
+      ...rest.flatMap((page) => page.articles),
+    ]);
   } catch (error) {
     // A Soro outage must not fail the image build. Runtime requests still throw
     // so ISR keeps the last successful page instead of caching an empty list.
@@ -184,24 +164,40 @@ export async function getSoroArticles(): Promise<SoroArticleMeta[]> {
 }
 
 export async function getSoroArticleBySlug(slug: string): Promise<SoroArticle | null> {
-  const articles = await getSoroArticles();
-  const meta = articles.find((article) => article.slug === slug);
-  if (!meta) {
-    return null;
-  }
+  const url = `${soroBase()}/articles/${encodeURIComponent(slug)}`;
 
   try {
-    const bodyText = await soroFetch(`${soroBase()}/article/${encodeURIComponent(meta.id)}`);
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        next: { revalidate: REVALIDATE_SECONDS },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(`Soro request failed for ${url}: ${message}`);
+    }
+
+    if (response.status === 404) {
+      return null;
+    }
+
+    if (!response.ok) {
+      throw new Error(`Soro request failed (${response.status}) for ${url}`);
+    }
+
+    const bodyText = await response.text();
     let parsed: unknown;
     try {
       parsed = JSON.parse(bodyText);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      throw new Error(`Soro article ${meta.id} was not JSON: ${message}`);
+      throw new Error(`Soro article ${slug} was not JSON: ${message}`);
     }
 
-    if (!parsed || typeof parsed !== 'object' || typeof (parsed as { content?: unknown }).content !== 'string') {
-      throw new Error(`Soro article ${meta.id} did not include an HTML content string`);
+    const meta = asArticleMeta(parsed);
+    if (!meta || typeof (parsed as { content?: unknown }).content !== 'string') {
+      throw new Error(`Soro article ${slug} did not include valid metadata and HTML content`);
     }
 
     return {
@@ -213,7 +209,7 @@ export async function getSoroArticleBySlug(slug: string): Promise<SoroArticle | 
       throw error;
     }
     const message = error instanceof Error ? error.message : String(error);
-    logger.warn('soro', 'Soro article skipped during build', { id: meta.id, error: message });
+    logger.warn('soro', 'Soro article skipped during build', { slug, error: message });
     return null;
   }
 }

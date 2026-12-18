@@ -2,12 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
-import { englishLocaleEnabled } from '@/i18n/config';
-import { routing } from '@/i18n/routing';
 import { siteConfig, getBaseUrl } from '@/lib/config';
 import { blogPostPath, buildPageMetadata } from '@/lib/seo';
 import { sitePaths } from '@/lib/site-paths';
-import { getSoroArticleBySlug, getSoroArticles } from '@/lib/soro';
+import { getSoroArticleBySlug } from '@/lib/soro';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SiteChrome } from '@/components/site-chrome';
 
@@ -26,20 +24,15 @@ function decodeSlug(slug: string): string {
   }
 }
 
+// ponytail: Soro has 170+ daily-growing posts; render on demand with ISR (dynamicParams + revalidate)
+// instead of issuing 170+ requests during every build/pre-push.
 export async function generateStaticParams() {
-  const articles = await getSoroArticles();
-  const locales = englishLocaleEnabled ? routing.locales : (['he'] as const);
-  return locales.flatMap((locale) =>
-    articles.map((article) => ({
-      locale,
-      slug: article.slug,
-    })),
-  );
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const article = (await getSoroArticles()).find((item) => item.slug === decodeSlug(slug));
+  const article = await getSoroArticleBySlug(decodeSlug(slug));
   if (!article) {
     return {
       title: 'DevCo',
